@@ -1,108 +1,109 @@
-# Automatisk Systemkonfiguration för Ubuntu 24.04
+```markdown
+# Automatic System Configuration for Ubuntu 24.04
 
-Detta projekt innehåller ett automatiseringsskript som konfigurerar ett helt nytt Ubuntu 24.04-system med användare, SSH, brandvägg, Docker och en anpassad systemd-tjänst.
-
----
-
-## Förutsättningar
-
-- **En färsk installation av Ubuntu 24.04 Server**
-- **Root/sudo-åtkomst**
-- **Internetanslutning** (för paketinstallationer)
+This project contains an automation script that configures a fresh Ubuntu 24.04 system with users, SSH, firewall, Docker, and a custom systemd service.
 
 ---
 
-## Installation och Körning
+## Prerequisites
 
-### 1. Klona repository
+- **A fresh installation of Ubuntu 24.04 Server**
+- **Root/sudo access**
+- **Internet connection** (for package installations)
+
+---
+
+## Installation and Execution
+
+### 1. Clone the repository
 
 ```bash
 git clone
 ```
 
-### 2. Gör scriptet körbart och kör det
+### 2. Make the script executable and run it
 
 ```bash
 chmod +x main.sh
 sudo ./main.sh
 ```
 
-**Observera:** Under körningen kommer du att bli ombedd att ange ett initialt lösenord för de nya användarna. Detta lösenord måste bytas av varje användare vid första inloggningen.
+**Note:** During execution, you will be prompted to enter an initial password for the new users. This password must be changed by each user at first login.
 
-### 3. Vänta tills scriptet är klart
+### 3. Wait for the script to complete
 
-Scriptet kommer att:
-- Skapa användare och grupper
-- Installera och konfigurera SSH
-- Installera och konfigurera brandvägg (firewalld)
-- Installera Docker
-- Bygga och starta en Docker-container med systemd-tjänst
+The script will:
+- Create users and groups
+- Install and configure SSH
+- Install and configure firewall (firewalld)
+- Install Docker
+- Build and start a Docker container with systemd service
 
-Detta kan ta några minuter beroende på internetanslutning.
+This may take a few minutes depending on your internet connection.
 
 ---
 
-## Vad scriptet gör
+## What the script does
 
-### Användare & Grupper
-- Skapar användare: 
-- Skapar gruppen: `grupp1`
-- Alla användare läggs till i `grupp1`
-- Skapar delad katalog: `/opt/grupp1` (med SGID för automatisk grupparv)
-- Ger alla användare sudo-rättigheter utan lösenordskrav
-- Konfigurerar SSH-nycklar för varje användare
+### Users & Groups
+- Creates users: 
+- Creates the group: `grupp1`
+- Adds all users to `grupp1`
+- Creates a shared directory: `/opt/grupp1` (with SGID for automatic group inheritance)
+- Grants all users sudo privileges without password requirement
+- Configures SSH keys for each user
 
 ### System
-- Uppdaterar alla systempaket till senaste version
-- Installerar och konfigurerar SSH-server på port **2222**
-- Aktiverar endast public key-autentisering (lösenordsinloggning avstängd)
-- Installerar och konfigurerar firewalld
-- Öppnar port 2222 (SSH) och 2002 (Docker-tjänst)
-- Blockerar all annan inkommande trafik
+- Updates all system packages to the latest version
+- Installs and configures SSH server on port **2222**
+- Enables public key authentication only (password login disabled)
+- Installs and configures firewalld
+- Opens port 2222 (SSH) and 2002 (Docker service)
+- Blocks all other incoming traffic
 
 ### Docker
-- Installerar Docker från officiella Docker-repos
-- Lägger till alla användare i docker-gruppen
-- Bygger en anpassad Docker-image (`myservice-image`)
-- Skapar en systemd-tjänst som startar vid boot
-- Tjänsten lyssnar på port 2002 och loggar all mottagen data till `/opt/myservice-data/data.log`
+- Installs Docker from official Docker repositories
+- Adds all users to the docker group
+- Builds a custom Docker image (`myservice-image`)
+- Creates a systemd service that starts at boot
+- The service listens on port 2002 and logs all received data to `/opt/myservice-data/data.log`
 
 ---
 
-## Efter Installation
+## After Installation
 
-### Logga in via SSH
+### Log in via SSH
 
-SSH-servern körs nu på **port 2222**. Logga in med:
+The SSH server now runs on **port 2222**. Log in with:
 
 ```bash
-ssh -p 2222 <användarnamn>@<server-ip>
+ssh -p 2222 <username>@<server-ip>
 ```
 
-Exempel:
+Example:
 ```bash
 ssh -p 2222 user@192.168.1.100
 ```
 
-**Vid första inloggningen** måste varje användare byta sitt lösenord.
+**At first login**, each user must change their password.
 
-### Testa Docker-tjänsten
+### Test the Docker service
 
-Docker-tjänsten lyssnar på port 2002. Testa den med:
+The Docker service listens on port 2002. Test it with:
 
 ```bash
 echo "Hello from client" | nc <server-ip> 2002
 ```
 
-Data sparas i: `/opt/myservice-data/data.log`
+Data is saved in: `/opt/myservice-data/data.log`
 
-### Kontrollera tjänstens status
+### Check the service status
 
 ```bash
 sudo systemctl status myservice.service
 ```
 
-### Visa loggar
+### View logs
 
 ```bash
 sudo cat /opt/myservice-data/data.log
@@ -110,34 +111,35 @@ sudo cat /opt/myservice-data/data.log
 
 ---
 
-## Projektstruktur
+## Project Structure
 
 ```
 .
-├── main.sh                      # Huvudskript som kör alla moduler
+├── main.sh                      # Main script that runs all modules
 ├── modules/
-│   ├── users.sh                 # Skapar användare och grupper
-│   ├── system.sh                # Konfigurerar SSH och brandvägg
-│   └── docker.sh                # Installerar Docker och skapar tjänst
+│   ├── users.sh                 # Creates users and groups
+│   ├── system.sh                # Configures SSH and firewall
+│   └── docker.sh                # Installs Docker and creates service
 ├── config/
-│   └── ssh_public.sh            # SSH-publika nycklar för användare
+│   └── ssh_public.sh            # SSH public keys for users
 ├── files/
-│   ├── listener.sh              # Bash-skript som lyssnar på port 2002
-│   └── myservice.service        # systemd-tjänstfil
-├── Dockerfile                   # Docker-image definition
-└── README.md                    # Denna fil
+│   ├── listener.sh              # Bash script that listens on port 2002
+│   └── myservice.service        # systemd service file
+├── Dockerfile                   # Docker image definition
+└── README.md                    # This file
 ```
 
 ---
 
 ## ShellCheck
 
-Alla skript är validerade med ShellCheck och följer bästa praxis för Bash-skript.
+All scripts are validated with ShellCheck and follow best practices for Bash scripts.
 
-För att köra ShellCheck själv:
+To run ShellCheck yourself:
 
 ```bash
 shellcheck main.sh modules/*.sh files/listener.sh
 ```
 
 ---
+```
