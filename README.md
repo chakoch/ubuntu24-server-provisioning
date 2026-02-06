@@ -1,4 +1,4 @@
-# Grupp1 - Automatisk Systemkonfiguration för Ubuntu 24.04
+# Automatisk Systemkonfiguration för Ubuntu 24.04
 
 Detta projekt innehåller ett automatiseringsskript som konfigurerar ett helt nytt Ubuntu 24.04-system med användare, SSH, brandvägg, Docker och en anpassad systemd-tjänst.
 
