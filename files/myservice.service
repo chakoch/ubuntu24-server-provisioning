@@ -1,0 +1,12 @@
+[Unit]
+Description=Docker Service (Listener)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Restart=always
+ExecStart=/usr/bin/docker run --rm --name listener_container -p 2002:2002 -v /opt/myservice-data:/var/lib/myservice myservice-image:latest
+ExecStop=/usr/bin/docker stop listener_container
+
+[Install]
+WantedBy=multi-user.target
